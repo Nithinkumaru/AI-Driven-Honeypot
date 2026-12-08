@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="admin-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">
+      <a class="logo" href="/admin"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span>Cyber<b>Kart</b></span></a>
+      <button class="btn btn-sm menu-button" type="button" data-toggle="#sidebar" aria-label="Menu" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+    <nav class="side-nav" aria-label="Admin pages">
+      {% for section, links in [
+          ("Store", [("/admin", "home", "Overview"), ("/admin/products", "box", "Products"),
+                     ("/admin/orders", "list", "Orders"), ("/admin/offers", "tag", "Offers")]),
+          ("Security", [("/dashboard", "shield", "Attack dashboard"), ("/admin/scenario", "database", "Deception data"),
+                        ("/admin/settings", "settings", "Settings")])] %}
+      <small>{{ section }}</small>
+      {% for href, icon, label in links %}
+      <a href="{{ href }}" {% if request.path == href %}class="on" aria-current="page"{% endif %}>
+        <svg class="icon" aria-hidden="true"><use href="#i-{{ icon }}"/></svg>{{ label }}
+        {% if href == "/admin/orders" %}{% set waiting = waiting_orders() %}{% if waiting %}<span class="pill" title="Orders waiting to be shipped">{{ waiting }}</span>{% endif %}{% endif %}
+      </a>
+      {% endfor %}
+      {% endfor %}
+    </nav>
+    <div class="side-foot">
+      <div>Signed in as <strong>{{ session.username }}</strong> ({{ session.role }})</div>
+      <a href="/logout"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Logout</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-top">
+      <div>
+        <h1>{% block heading %}{% endblock %}</h1>
+        <p>{% block subheading %}{% endblock %}</p>
+      </div>
+      <div class="row">{% block actions %}{% endblock %}</div>
+    </header>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

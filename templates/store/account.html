@@ -1,0 +1,52 @@
+{% extends "store/base.html" %}
+{% block title %}My account - CyberKart{% endblock %}
+{% block content %}
+<div class="account-layout">
+  <aside class="card">
+    <div class="row" style="flex-wrap: nowrap">
+      <div class="avatar">{{ profile.name[:1] }}</div>
+      <div style="min-width: 0"><h3>{{ profile.name }}</h3><div class="muted small" style="overflow-wrap: anywhere">{{ profile.email }}</div></div>
+    </div>
+    <p class="muted small" style="margin: 14px 0">Member since {{ profile.since|nice_date }}</p>
+    <div class="stack" style="gap: 8px">
+      <a class="btn btn-outline" href="/cart"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>My cart</a>
+      {% if shop.kind == "decoy" %}<a class="btn btn-outline" href="/dashboard"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Seller dashboard</a>{% endif %}
+      <a class="btn btn-outline" href="/logout"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Logout</a>
+    </div>
+  </aside>
+
+  <section class="stack" id="orders">
+    <h2>My orders</h2>
+    {% for o in orders %}
+    <article class="card order-card">
+      <div class="order-head">
+        <div class="meta">
+          <div><small>Order</small>#{{ o.id }}</div>
+          <div><small>Placed on</small>{{ o.created_at|nice_date }}</div>
+          <div><small>Total</small>{{ o.total|rupees }}</div>
+          <div><small>Payment</small>{{ o.payment_method }}</div>
+        </div>
+        <span class="badge badge-{{ {'Delivered': 'good', 'Shipped': 'info'}.get(o.status, 'warn') }}">{{ o.status }}</span>
+      </div>
+      <div class="order-body">
+        {% for line in o.lines %}
+        <div class="mini-line">
+          <img src="{{ image_url(line.image) }}" alt="">
+          <span>{{ line.name }} <span class="muted">&times; {{ line.quantity }}</span></span>
+          <strong>{{ (line.price * line.quantity)|rupees }}</strong>
+        </div>
+        {% endfor %}
+        <a class="btn btn-ghost btn-sm" href="/order/{{ o.id }}">Track order<svg class="icon icon-sm" aria-hidden="true"><use href="#i-right"/></svg></a>
+      </div>
+    </article>
+    {% else %}
+    <div class="card empty">
+      <svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>
+      <h3>No orders yet</h3>
+      <p>When you buy something, you can follow it here.</p>
+      <a class="btn btn-primary" href="{{ shop.home }}">Start shopping</a>
+    </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

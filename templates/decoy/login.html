@@ -1,0 +1,21 @@
+{# What scanners find at /phpmyadmin and similar: a plain old-fashioned login that never works. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="plain-login">
+  <form method="post">
+    <h3>Administration</h3>
+    {% if failed %}<div style="color: #b00">Access denied.</div>{% endif %}
+    <label for="username">Username</label><input id="username" type="text" name="username">
+    <label for="password">Password</label><input id="password" type="password" name="password">
+    <button type="submit">Sign in</button>
+  </form>
+</main>
+</body>
+</html>

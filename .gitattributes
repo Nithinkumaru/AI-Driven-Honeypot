@@ -1,0 +1,2 @@
+# Windows scripts need Windows line endings, also in a ZIP downloaded from GitHub
+*.bat text eol=crlf

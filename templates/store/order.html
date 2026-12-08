@@ -1,0 +1,53 @@
+{% extends "store/base.html" %}
+{% block title %}Order #{{ order.id }} - CyberKart{% endblock %}
+{% block content %}
+{% if placed %}
+<div class="success-banner" role="status">
+  <div class="tick"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-check"/></svg></div>
+  <div>
+    <h2>Order placed successfully!</h2>
+    <p>Thank you. Your order should arrive by {{ delivery_date() }}.</p>
+  </div>
+</div>
+{% endif %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ shop.home }}">Home</a><svg class="icon icon-sm" aria-hidden="true"><use href="#i-right"/></svg>
+  <a href="/account#orders">My orders</a><svg class="icon icon-sm" aria-hidden="true"><use href="#i-right"/></svg>
+  <span>Order #{{ order.id }}</span>
+</nav>
+
+<div class="cart-layout">
+  <div class="stack">
+    <div class="card">
+      <div class="card-title"><h3>Order #{{ order.id }}</h3><span class="muted small">Placed on {{ order.created_at|nice_date }}</span></div>
+      {% set stage = ["Pending", "Shipped", "Delivered"].index(order.status) %}
+      <div class="tracker">
+        {% for label in ["Order placed", "Shipped", "Delivered"] %}
+        <div class="tracker-step {{ 'done' if loop.index0 <= stage }}">
+          <span class="dot">{% if loop.index0 <= stage %}<svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>{% endif %}</span>{{ label }}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="card-title">Items</h3>
+      {% for line in order.lines %}
+      <div class="mini-line">
+        <img src="{{ image_url(line.image) }}" alt="">
+        <span>{{ line.name }} <span class="muted">&times; {{ line.quantity }}</span></span>
+        <strong>{{ (line.price * line.quantity)|rupees }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <aside class="stack">
+    <div class="card"><h3 class="card-title">Delivery address</h3><p style="white-space: pre-line; margin: 0">{{ order.address }}</p></div>
+    <div class="card">
+      <h3 class="card-title">Payment</h3>
+      <div class="summary-row"><span>Method</span><span>{{ order.payment_method }}</span></div>
+      <div class="summary-total"><span>Total</span><span>{{ order.total|rupees }}</span></div>
+    </div>
+    <a class="btn btn-primary" href="{{ shop.home }}">Continue shopping</a>
+  </aside>
+</div>
+{% endblock %}

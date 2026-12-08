@@ -1,0 +1,110 @@
+{% extends "admin/base.html" %}
+{% block title %}Products - CyberKart admin{% endblock %}
+{% block heading %}Products{% endblock %}
+{% block subheading %}{{ products|length }} shown. Prices and stock can be changed right in the table.{% endblock %}
+{% block actions %}
+<a class="btn btn-primary" href="/admin/products?add=1"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add product</a>
+{% endblock %}
+{% block content %}
+<form class="toolbar" method="get" action="/admin/products">
+  <input type="search" name="q" value="{{ search }}" placeholder="Search by name or brand" aria-label="Search products">
+  <select name="category" aria-label="Category" data-submit-on-change>
+    <option value="">All categories</option>
+    {% for c in categories %}<option {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-outline btn-sm" type="submit">Search</button>
+  {% if search or category %}<a class="btn btn-ghost btn-sm" href="/admin/products">Clear</a>{% endif %}
+</form>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Product</th><th>Price (&#8377;) and stock</th><th>Offer</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>
+          <div class="cell-product">
+            <img class="thumb" src="{{ image_url(p.image) }}" alt="">
+            <div><strong>{{ p.name }}</strong><span class="muted small">{{ p.category }}</span></div>
+          </div>
+        </td>
+        <td>
+          <form class="inline" method="post" action="/admin/product/{{ p.id }}/update">
+            <input type="hidden" name="form_token" value="{{ form_token() }}">
+            <input type="hidden" name="next" value="{{ back }}">
+            <input type="number" name="price" value="{{ p.price }}" min="1" aria-label="Price of {{ p.name }}">
+            <input type="number" name="stock" value="{{ p.stock }}" min="0" aria-label="Stock of {{ p.name }}">
+            <button class="btn btn-outline btn-sm" type="submit">Save</button>
+          </form>
+        </td>
+        <td>{% if p.discount %}<span class="badge badge-info">{{ p.discount }}% off</span>{% else %}<span class="muted">-</span>{% endif %}</td>
+        <td>
+          {% if p.stock < 1 %}<span class="badge badge-bad">Out of stock</span>
+          {% elif p.stock <= 5 %}<span class="badge badge-warn">Low stock</span>
+          {% else %}<span class="badge badge-good">In stock</span>{% endif %}
+        </td>
+        <td class="nowrap">
+          <a class="btn btn-ghost btn-sm" href="/admin/products?edit={{ p.id }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"/></svg>Edit</a>
+          <form class="inline" method="post" action="/admin/product/{{ p.id }}/delete" data-confirm="Delete &quot;{{ p.name }}&quot;? This cannot be undone.">
+            <input type="hidden" name="form_token" value="{{ form_token() }}">
+            <input type="hidden" name="next" value="{{ back }}">
+            <button class="btn btn-danger btn-sm" type="submit" aria-label="Delete {{ p.name }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg></button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">No products match.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if adding or editing %}
+{% set p = editing or {} %}
+<a class="drawer-back" href="{{ back }}" aria-label="Close"></a>
+<aside class="drawer" aria-label="{{ 'Edit product' if editing else 'Add new product' }}">
+  <div class="drawer-head">
+    <h2>{{ "Edit product" if editing else "Add new product" }}</h2>
+    <a class="btn btn-ghost btn-icon" href="{{ back }}" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></a>
+  </div>
+  <div class="drawer-body">
+    <form class="form-grid" method="post" enctype="multipart/form-data"
+          action="{{ '/admin/product/' ~ editing.id ~ '/edit' if editing else '/admin/product' }}">
+      <input type="hidden" name="form_token" value="{{ form_token() }}">
+      <div class="field span-2"><label for="name">Product name</label>
+        <input id="name" type="text" name="name" value="{{ p.name }}" maxlength="80" required></div>
+      <div class="field"><label for="brand">Brand (optional)</label>
+        <input id="brand" type="text" name="brand" value="{{ p.brand }}" maxlength="40"></div>
+      <div class="field"><label for="category">Category</label>
+        <select id="category" name="category">{% for c in categories %}<option {% if c == p.category %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="price">Price (&#8377;)</label>
+        <input id="price" type="number" name="price" value="{{ p.price }}" min="1" required></div>
+      <div class="field"><label for="stock">Stock</label>
+        <input id="stock" type="number" name="stock" value="{{ p.stock }}" min="0" required></div>
+      <div class="field span-2"><label for="discount">Discount % (0 to 90)</label>
+        <input id="discount" type="number" name="discount" value="{{ p.discount or 0 }}" min="0" max="90"></div>
+      <div class="field span-2"><label for="description">Description (optional)</label>
+        <textarea id="description" name="description" rows="3" maxlength="500">{{ p.description }}</textarea></div>
+      <div class="field span-2">
+        <label for="image">Picture (optional, PNG/JPG/GIF/WEBP, under 3 MB)</label>
+        <div class="image-picker">
+          <img id="preview" src="{{ image_url(p.image) }}" alt="Preview">
+          <input id="image" type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp" data-preview="#preview">
+        </div>
+      </div>
+      <div class="span-2 row" style="justify-content: flex-end">
+        <a class="btn btn-outline" href="{{ back }}">Cancel</a>
+        <button class="btn btn-primary" type="submit">{{ "Save changes" if editing else "Add product" }}</button>
+      </div>
+    </form>
+    {% if editing and editing.image.startswith("upload:") %}
+    <form method="post" action="/admin/product/{{ editing.id }}/delete-image" data-confirm="Remove the uploaded picture?" style="margin-top: 14px">
+      <input type="hidden" name="form_token" value="{{ form_token() }}">
+      <input type="hidden" name="next" value="{{ back }}">
+      <button class="btn btn-danger btn-sm" type="submit"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg>Delete uploaded picture</button>
+    </form>
+    {% endif %}
+  </div>
+</aside>
+{% endif %}
+{% endblock %}

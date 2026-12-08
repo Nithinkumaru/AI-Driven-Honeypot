@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="auth-page">
+  <aside class="auth-art {% block art_class %}{% endblock %}">
+    <a class="logo" href="/login"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span>Cyber<b>Kart</b></span></a>
+    <div>
+      <h2>{% block art_title %}{% endblock %}</h2>
+      <p>{% block art_text %}{% endblock %}</p>
+    </div>
+    {% block art_pictures %}
+    <div class="float-art" aria-hidden="true">
+      <img src="{{ image_url('static:headphones-2.svg') }}" alt="">
+      <img src="{{ image_url('static:backpack.svg') }}" alt="">
+      <img src="{{ image_url('static:runningshoes-3.svg') }}" alt="">
+    </div>
+    {% endblock %}
+    <ul>{% block art_points %}{% endblock %}</ul>
+  </aside>
+
+  <main class="auth-panel">
+    <div class="auth-card">
+      <span class="logo auth-logo"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span>Cyber<b>Kart</b></span></span>
+      {% block heading %}{% endblock %}
+      {% for kind, text in get_flashed_messages(with_categories=true) %}
+      <p class="alert alert-{{ kind }}" role="status"><svg class="icon" aria-hidden="true"><use href="#i-{{ 'info' if kind == 'info' else 'check' }}"/></svg>{{ text }}</p>
+      {% endfor %}
+      {% if message %}<p class="alert alert-error" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>{{ message }}</p>{% endif %}
+      {% block form %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block toasts %}{% endblock %}

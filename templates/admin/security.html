@@ -1,0 +1,99 @@
+{% extends "admin/base.html" %}
+{% from "_charts.html" import columns, bars %}
+{% block title %}Attack dashboard - CyberKart admin{% endblock %}
+{% block heading %}Attack dashboard{% endblock %}
+{% block subheading %}Everything the honeypot has seen, newest first.{% endblock %}
+{% block actions %}
+<label class="switch"><input type="checkbox" data-autorefresh>Refresh every 5 s</label>
+<a class="btn btn-outline" href="/dashboard/export.csv"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export CSV</a>
+{% endblock %}
+{% block content %}
+<div class="kpis">
+  <div class="card kpi"><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span>
+    <div><p class="label">Events logged</p><div class="value">{{ stats.events }}</div></div></div>
+  <div class="card kpi"><span class="kpi-icon bad"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span>
+    <div><p class="label">Attack events</p><div class="value">{{ stats.attacks }}</div></div></div>
+  <div class="card kpi"><span class="kpi-icon warn"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg></span>
+    <div><p class="label">Sent to honeypot</p><div class="value">{{ stats.redirected }}</div></div></div>
+  <div class="card kpi"><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span>
+    <div><p class="label">Attacker sources</p><div class="value">{{ stats.sources }}</div></div></div>
+</div>
+
+<div class="wide-narrow">
+  <section class="card">
+    <h3 class="card-title">Attacks per hour, last 12 hours</h3>
+    {% set tips = [] %}
+    {% for h in hourly %}{% set _ = tips.append(h.label ~ " - attacks: " ~ h.count) %}{% endfor %}
+    {{ columns(hourly, "count", tips, "Attack events in each of the last 12 hours") }}
+  </section>
+  <section class="card">
+    <h3 class="card-title">Busiest attacker addresses</h3>
+    {% if stats.top_ips %}
+    <table class="table compact">
+      <thead><tr><th>IP address</th><th class="num">Attack events</th></tr></thead>
+      <tbody>{% for ip, count in stats.top_ips %}<tr><td>{{ ip }}</td><td class="num">{{ count }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="muted">None yet.</p>{% endif %}
+  </section>
+</div>
+
+<section class="card" style="margin-bottom: 18px">
+  <h3 class="card-title">What was detected</h3>
+  {% if stats.by_type %}{{ bars(stats.by_type, "attack events") }}
+  {% else %}<p class="muted">No attacks logged yet. Try the attack simulator.</p>{% endif %}
+</section>
+
+<div class="toolbar">
+  <h2>Activity log</h2>
+  <nav class="tabs push" aria-label="Filter the log">
+    {% for value, label, number in [("", "All", total), ("attacks", "Attacks", counts["attack"]),
+                                    ("honeypot", "Inside honeypot", counts["honeypot"]), ("normal", "Normal", counts["normal"])] %}
+    <a href="{{ url_with('/dashboard', {'q': search}, show=value) }}" {% if show == value %}class="on" aria-current="page"{% endif %}>{{ label }} ({{ number }})</a>
+    {% endfor %}
+  </nav>
+  <form class="inline" method="get" action="/dashboard">
+    {% if show %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+    <input type="search" name="q" value="{{ search }}" placeholder="Search IP, name, payload" aria-label="Search the log">
+  </form>
+</div>
+
+<div class="table-wrap log-list">
+  {% for e in logs %}
+  <details class="log">
+    <summary>
+      <span class="small">{{ e.day }}<br><span class="muted">{{ e.clock }}</span></span>
+      <span class="what">
+        {% if e.kind == "attack" %}<span class="badge badge-bad"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ e.detection }}</span>
+        {% elif e.kind == "honeypot" %}<span class="badge badge-info"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"/></svg>Inside honeypot</span>
+        {% else %}<span class="badge badge-good"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Normal</span>{% endif %}
+        <small>{{ e.event_type.replace("_", " ") }}</small>
+      </span>
+      <span class="clip small log-extra">{{ e.ip }}<br><span class="muted" title="{{ e.user_agent }}">{{ e.user_agent }}</span></span>
+      <span class="clip small mono">{{ e.gist }}</span>
+      <svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg>
+    </summary>
+    <div class="log-body">
+      <dl>
+        <dt>Time (UTC)</dt><dd>{{ e.timestamp }}</dd>
+        <dt>IP address</dt><dd>{{ e.ip }}</dd>
+        <dt>Browser</dt><dd>{{ e.user_agent or "-" }}</dd>
+        {% if e.details is mapping %}
+          {% for key, value in e.details.items() if value not in ([], "", none) %}
+          <dt>{{ key.replace("_", " ") }}</dt><dd>{{ value|join(", ") if value is sequence and value is not string else value }}</dd>
+          {% endfor %}
+        {% else %}<dt>Details</dt><dd>{{ e.details }}</dd>{% endif %}
+      </dl>
+      <form method="post" action="/admin/flag">
+        <input type="hidden" name="form_token" value="{{ form_token() }}">
+        <input type="hidden" name="event_id" value="{{ e.id }}">
+        <input type="hidden" name="label" value="{{ 'legitimate' if e.detection else 'attacker' }}">
+        <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+        <button class="btn btn-outline btn-sm" type="submit" title="Saved for the next retraining of the model">Mark as {{ "legitimate" if e.detection else "attacker" }}</button>
+      </form>
+    </div>
+  </details>
+  {% else %}
+  <div class="empty"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><p>Nothing to show here yet.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

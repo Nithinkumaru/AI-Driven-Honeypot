@@ -1,0 +1,68 @@
+{% extends "admin/base.html" %}
+{% block title %}Settings - CyberKart admin{% endblock %}
+{% block heading %}Settings and monitoring{% endblock %}
+{% block subheading %}Tune the detector and check that the system is healthy.{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <section class="card">
+    <h3 class="card-title">Detection</h3>
+    <form method="post" action="/admin/settings">
+      <input type="hidden" name="form_token" value="{{ form_token() }}">
+      <label class="label" for="threshold">Attacker threshold</label>
+      <div class="range-value"><output id="shown">{{ "%.2f"|format(settings.threshold) }}</output></div>
+      <input id="threshold" type="range" name="threshold" min="0.5" max="0.99" step="0.01"
+             value="{{ settings.threshold }}" oninput="shown.value = Number(this.value).toFixed(2)">
+      <p class="hint">A visitor scoring this much or more goes to the honeypot. Lower catches more attackers but also traps more genuine users.</p>
+      <label class="switch" style="margin: 14px 0">
+        <input type="checkbox" name="log_normal_activity" value="1" {% if settings.log_normal_activity %}checked{% endif %}>
+        Also log normal logins, not only attacks
+      </label>
+      <div><button class="btn btn-primary" type="submit">Save settings</button></div>
+    </form>
+    <form method="post" action="/admin/settings" style="margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px">
+      <input type="hidden" name="form_token" value="{{ form_token() }}">
+      <input type="hidden" name="action" value="reset">
+      <button class="btn btn-outline" type="submit">Clear detection memory</button>
+      <p class="hint">Forgets recent failed attempts. Useful between demonstrations.</p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3 class="card-title">System health <span class="badge badge-good"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Running</span></h3>
+    <div class="health">
+      {% for name, value in status %}<div><span>{{ name }}</span><strong>{{ value }}</strong></div>{% endfor %}
+    </div>
+  </section>
+</div>
+
+{% if metrics %}
+<div class="section-head">
+  <h3>Model test results</h3>
+  <span class="muted small">Trained {{ metrics.trained_at }}. Measured on synthetic visitors the models had not seen, not on real attackers.</span>
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Detector</th><th class="num">Accuracy</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">False alarms</th></tr></thead>
+    <tbody>
+      {% for name, r in metrics.behaviour.items() %}
+      <tr><td>{{ name }}</td>
+        {% for key in ["accuracy", "precision", "recall", "f1", "false_positive_rate"] %}
+        <td class="num">{{ "%.1f%%"|format(r[key] * 100) }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Category</th><th class="num">Median price, seed data</th><th class="num">Median price, GAN output</th></tr></thead>
+    <tbody>
+      {% for name, v in metrics.ecommerce.median_price.items() %}
+      <tr><td>{{ name }}</td><td class="num">{{ v.real|rupees }}</td><td class="num">{{ v.generated|rupees }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - CyberKart{% endblock %}
+{% block body %}
+<main class="error-page">
+  <div>
+    <div class="error-code">{{ code }}</div>
+    <h1 style="margin: 8px 0">{{ title }}</h1>
+    <p class="muted">{{ message }}</p>
+    <div class="row" style="justify-content: center; margin-top: 20px">
+      <button class="btn btn-outline" type="button" onclick="history.back()">Go back</button>
+      <a class="btn btn-primary" href="{{ {'user': '/home', 'honeypot': '/product', 'admin': '/admin'}.get(session.get('mode'), '/login') }}">Go to home page</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

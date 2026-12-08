@@ -1,0 +1,55 @@
+{% extends "store/base.html" %}
+{% block title %}Your cart - CyberKart{% endblock %}
+{% block content %}
+{% if lines %}
+<h1 style="margin-bottom: 16px">Shopping cart <span class="muted small">({{ totals["items"] }} item{{ "" if totals["items"] == 1 else "s" }})</span></h1>
+<div class="cart-layout">
+  <div class="card">
+    {% for line in lines %}
+    {% set most = [line.stock, max_per_item]|min %}
+    <div class="line-item">
+      <a class="line-media" href="/item/{{ line.id }}"><img src="{{ image_url(line.image) }}" alt="{{ line.name }}"></a>
+      <div>
+        <span class="brand-name">{{ line.brand }}</span>
+        <div><a class="pcard-title" style="min-height: 0" href="/item/{{ line.id }}">{{ line.title }}</a></div>
+        <div class="price-row">
+          <span class="price">{{ line.sale_price|rupees }}</span>
+          {% if line.discount %}<span class="mrp">{{ line.price|rupees }}</span><span class="off">{{ line.discount }}% off</span>{% endif %}
+        </div>
+        {% if line.quantity > line.stock %}<div class="stock-line low">Only {{ line.stock }} left. Please reduce the quantity.</div>{% endif %}
+        <div class="line-controls">
+          <form method="post" action="/cart/update/{{ line.id }}" data-autosubmit>
+            <input type="hidden" name="form_token" value="{{ form_token() }}">
+            <div class="qty">
+              <button type="button" data-step="-1" aria-label="Less" {% if line.quantity <= 1 %}disabled{% endif %}><svg class="icon icon-sm" aria-hidden="true"><use href="#i-minus"/></svg></button>
+              <input type="number" name="quantity" value="{{ line.quantity }}" min="1" max="{{ most }}" aria-label="Quantity of {{ line.name }}" data-submit-on-change>
+              <button type="button" data-step="1" aria-label="More" {% if line.quantity >= most %}disabled{% endif %}><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg></button>
+            </div>
+          </form>
+          <form method="post" action="/cart/remove/{{ line.id }}">
+            <input type="hidden" name="form_token" value="{{ form_token() }}">
+            <button class="btn btn-ghost btn-sm" type="submit"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg>Remove</button>
+          </form>
+        </div>
+      </div>
+      <div class="line-total"><strong>{{ (line.sale_price * line.quantity)|rupees }}</strong></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <aside class="card summary">
+    <h3 class="card-title">Price details</h3>
+    {% include "store/_summary.html" %}
+    <a class="btn btn-accent btn-lg btn-block" href="/checkout">Proceed to checkout</a>
+    <p class="muted small" style="text-align: center; margin: 12px 0 0"><a href="{{ shop.home }}">Continue shopping</a></p>
+  </aside>
+</div>
+{% else %}
+<div class="card empty">
+  <svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>
+  <h2>Your cart is empty</h2>
+  <p>Items you add will appear here.</p>
+  <a class="btn btn-primary btn-lg" href="{{ shop.home }}">Start shopping</a>
+</div>
+{% endif %}
+{% endblock %}

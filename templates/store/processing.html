@@ -1,0 +1,15 @@
+{% extends "store/base.html" %}
+{% block title %}Payment - CyberKart{% endblock %}
+{% block content %}
+<div class="card processing" data-processing>
+  <div class="spinner" aria-hidden="true"></div>
+  <h2>Processing...</h2>
+  <p class="muted">Please do not close this window while your bank confirms the payment.</p>
+</div>
+<div class="card processing" data-declined hidden>
+  <div class="result-mark"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-close"/></svg></div>
+  <h2>Payment declined</h2>
+  <p class="muted">Your bank did not approve this payment and no money was taken. Please try another card.</p>
+  <a class="btn btn-accent btn-lg" href="/checkout">Try another card</a>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}
+{% block title %}Deception data - CyberKart admin{% endblock %}
+{% block heading %}Deception data{% endblock %}
+{% block subheading %}What attackers see. It is all invented by the GAN generator and kept in a separate database.{% endblock %}
+{% block content %}
+<section class="card" style="margin-bottom: 20px">
+  <h3 class="card-title">Rebuild the fake shop</h3>
+  <form class="form-grid" method="post" action="/admin/scenario">
+    <input type="hidden" name="form_token" value="{{ form_token() }}">
+    <div class="field span-2">
+      <label for="prompt">Scenario prompt</label>
+      <input id="prompt" type="text" name="prompt" value="{{ scenario.prompt or '' }}" maxlength="200"
+             placeholder="e.g. Diwali sale 30% on shoes for customers in Mysuru">
+      <p class="hint">The prompt is read for a category, a city, a sale percentage and "premium" or "budget".</p>
+    </div>
+    <div class="field"><label for="category">Product category</label>
+      <select id="category" name="category">
+        <option value="">From the prompt, or all</option>
+        {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label for="count">Number of products</label>
+      <input id="count" type="number" name="count" value="80" min="10" max="300"></div>
+    <div class="span-2"><button class="btn btn-primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg>Regenerate honeypot data</button></div>
+  </form>
+</section>
+
+{% for table, rows in preview.items() %}
+<div class="section-head">
+  <h3>{{ table.replace("_", " ")|title }}</h3>
+  {% if table == "admin_accounts" %}<span class="badge badge-warn">Bait logins: using one proves an attack</span>
+  {% else %}<span class="muted small">First {{ rows|length }} rows</span>{% endif %}
+</div>
+<div class="table-wrap">
+  <table class="table compact mono">
+    {% if rows %}
+    <thead><tr>{% for column in rows[0] %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in rows %}<tr>{% for value in row.values() %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    {% endif %}
+  </table>
+</div>
+{% endfor %}
+{% endblock %}

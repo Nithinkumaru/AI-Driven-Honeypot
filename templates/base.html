@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2456d6">
+  <title>{% block title %}CyberKart{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% include "_icons.html" %}
+{% block body %}{% endblock %}
+
+<div class="toasts" role="status" aria-live="polite">
+  {% block toasts %}
+  {% for kind, text in get_flashed_messages(with_categories=true) %}
+  <div class="toast toast-{{ kind }}">
+    <svg class="icon" aria-hidden="true"><use href="#i-{{ 'alert' if kind == 'error' else 'check' }}"/></svg>
+    <span>{{ text }}</span>
+  </div>
+  {% endfor %}
+  {% endblock %}
+</div>
+
+<dialog class="confirm">
+  <form method="dialog">
+    <h3>Please confirm</h3>
+    <p data-confirm-text style="margin-top: 8px"></p>
+    <div class="row">
+      <button class="btn btn-outline" value="no">Cancel</button>
+      <button class="btn btn-accent" value="yes">Yes, continue</button>
+    </div>
+  </form>
+</dialog>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

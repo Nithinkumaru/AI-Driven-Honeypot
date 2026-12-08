@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% block title %}Orders - CyberKart admin{% endblock %}
+{% block heading %}Orders{% endblock %}
+{% block subheading %}Move each order from placed to shipped to delivered. Customers see the same status.{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <nav class="tabs" aria-label="Filter by status">
+    {% for value, label in [("", "All"), ("Pending", "Pending"), ("Shipped", "Shipped"), ("Delivered", "Delivered")] %}
+    <a href="/admin/orders{{ '?status=' ~ value if value }}" {% if status == value %}class="on" aria-current="page"{% endif %}>{{ label }} ({{ counts.get(value or "All", 0) }})</a>
+    {% endfor %}
+  </nav>
+</div>
+
+{% if orders %}
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Order</th><th>Customer and address</th><th>Items</th><th class="num">Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for o in orders %}
+      <tr>
+        <td class="nowrap"><strong>#{{ o.id }}</strong><div class="muted small">{{ o.created_at|nice_date }}</div></td>
+        <td style="max-width: 260px"><strong>{{ o.username }}</strong><div class="muted small" style="white-space: pre-line">{{ o.address }}</div></td>
+        <td>
+          {% for line in o.lines %}
+          <div class="cell-product" style="margin: 2px 0">
+            <img class="thumb" src="{{ image_url(line.image) }}" alt="">
+            <span class="small">{{ line.name }} &times; {{ line.quantity }}</span>
+          </div>
+          {% endfor %}
+        </td>
+        <td class="num nowrap">{{ o.total|rupees }}<div class="muted small">{{ o.payment_method }}</div></td>
+        <td><span class="badge badge-{{ {'Delivered': 'good', 'Shipped': 'info'}.get(o.status, 'warn') }}">{{ o.status }}</span></td>
+        <td class="nowrap">
+          <div class="order-actions">
+            {% for step, label in [("ship", "Mark shipped")] if o.status == "Pending" %}
+            <form class="inline" method="post" action="/admin/order/{{ o.id }}/{{ step }}">
+              <input type="hidden" name="form_token" value="{{ form_token() }}">
+              <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+              <button class="btn btn-primary btn-sm" type="submit">{{ label }}</button>
+            </form>
+            {% endfor %}
+            {% if o.status != "Delivered" %}
+            <form class="inline" method="post" action="/admin/order/{{ o.id }}/deliver">
+              <input type="hidden" name="form_token" value="{{ form_token() }}">
+              <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+              <button class="btn btn-outline btn-sm" type="submit">Mark delivered</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty">
+  <svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>
+  <h3>No {{ status|lower }} orders</h3>
+  <p>Orders placed in the shop appear here.</p>
+</div>
+{% endif %}
+{% endblock %}

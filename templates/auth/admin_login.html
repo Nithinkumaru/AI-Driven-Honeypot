@@ -1,0 +1,43 @@
+{% extends "auth/base.html" %}
+{% block title %}Admin login - CyberKart{% endblock %}
+{% block art_class %}admin-art{% endblock %}
+{% block art_title %}Seller console{% endblock %}
+{% block art_text %}Manage products, orders and offers, and watch what attackers are trying.{% endblock %}
+{% block art_pictures %}<div></div>{% endblock %}
+{% block art_points %}
+  <li><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>Products, stock and orders</li>
+  <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Live attack dashboard</li>
+  <li><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg>Control the decoy data</li>
+{% endblock %}
+{% block heading %}
+<h1>Admin login</h1>
+<p class="muted">For authorised staff only.</p>
+{% endblock %}
+{% block form %}
+<form method="post" action="/admin/login" novalidate>
+  {% include "_form_fields.html" %}
+  <div class="field">
+    <span class="label" id="role-label">Role</span>
+    <div class="segmented" role="radiogroup" aria-labelledby="role-label">
+      {% for r in roles %}<label><input type="radio" name="role" value="{{ r }}" {% if r == role %}checked{% endif %}><span>{{ r }}</span></label>{% endfor %}
+    </div>
+  </div>
+  <div class="field">
+    <label for="admin_id">Admin ID</label>
+    <div class="input-icon">
+      <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+      <input id="admin_id" type="text" name="admin_id" value="{{ admin_id }}" autocomplete="username" placeholder="Your admin ID">
+    </div>
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <div class="input-icon">
+      <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+      <input id="password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password">
+      <button type="button" class="reveal" aria-label="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+    </div>
+  </div>
+  <button class="btn btn-primary btn-block" type="submit">Login</button>
+</form>
+<p class="small" style="text-align: center; margin-top: 18px"><a href="/login">Back to customer login</a></p>
+{% endblock %}

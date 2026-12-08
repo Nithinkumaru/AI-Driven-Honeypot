@@ -1,0 +1,81 @@
+{% extends "store/base.html" %}
+{% block title %}Checkout - CyberKart{% endblock %}
+{% block content %}
+{% if shop.kind == "real" and not lines %}
+<div class="card empty">
+  <svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>
+  <h2>Your cart is empty</h2>
+  <p>Add something to your cart before checking out.</p>
+  <a class="btn btn-primary btn-lg" href="{{ shop.home }}">Start shopping</a>
+</div>
+{% else %}
+<div class="steps" aria-label="Checkout steps">
+  <span class="step done"><span class="num"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg></span>Cart</span><span class="rule"></span>
+  <span class="step now" aria-current="step"><span class="num">2</span>Delivery and payment</span><span class="rule"></span>
+  <span class="step"><span class="num">3</span>Order placed</span>
+</div>
+
+<div class="cart-layout">
+  <form class="stack" method="post" action="/checkout">
+    {% include "_form_fields.html" %}
+    {% if message %}<p class="alert alert-error" role="alert" style="margin: 0"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>{{ message }}</p>{% endif %}
+
+    <section class="card">
+      <h3 class="card-title"><span class="row"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Delivery address</span></h3>
+      <div class="form-grid">
+        <div class="field"><label for="full_name">Full name</label>
+          <input id="full_name" type="text" name="full_name" value="{{ delivery.full_name }}" autocomplete="name" {% if shop.kind == "real" %}required{% endif %}></div>
+        <div class="field"><label for="phone">Mobile number</label>
+          <input id="phone" type="tel" name="phone" value="{{ delivery.phone }}" autocomplete="tel" inputmode="numeric" maxlength="16" placeholder="10-digit number" {% if shop.kind == "real" %}required{% endif %}></div>
+        <div class="field span-2"><label for="address">Address (house, street, area)</label>
+          <textarea id="address" name="address" rows="2" autocomplete="street-address" {% if shop.kind == "real" %}required{% endif %}>{{ delivery.address }}</textarea></div>
+        <div class="field"><label for="city">City</label>
+          <input id="city" type="text" name="city" value="{{ delivery.city }}" autocomplete="address-level2" {% if shop.kind == "real" %}required{% endif %}></div>
+        <div class="field"><label for="pincode">PIN code</label>
+          <input id="pincode" type="text" name="pincode" value="{{ delivery.pincode }}" autocomplete="postal-code" inputmode="numeric" maxlength="6" placeholder="6 digits" {% if shop.kind == "real" %}required{% endif %}></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 class="card-title"><span class="row"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>Payment</span>
+        <span class="badge badge-good"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg>Secure</span></h3>
+      {% if shop.kind == "real" %}
+      <label class="pay-option">
+        <input type="radio" name="payment_method" value="Cash on Delivery" checked>
+        <svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>
+        <span><strong>Cash on Delivery</strong><span class="muted small">Pay in cash when your order arrives</span></span>
+      </label>
+      <label class="pay-option">
+        <input type="radio" name="payment_method" value="UPI on Delivery">
+        <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+        <span><strong>UPI on Delivery</strong><span class="muted small">Scan and pay at your door</span></span>
+      </label>
+      <button class="btn btn-accent btn-lg btn-block" type="submit">Place order &middot; {{ totals.pay|rupees }}</button>
+      {% else %}
+      <div class="form-grid">
+        <div class="field span-2"><label for="card_number">Card number</label>
+          <input id="card_number" type="text" name="card_number" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000"></div>
+        <div class="field"><label for="exp">Expiry (MM/YY)</label>
+          <input id="exp" type="text" name="exp" autocomplete="off" placeholder="MM/YY" maxlength="7"></div>
+        <div class="field"><label for="cvv">CVV</label>
+          <input id="cvv" type="password" name="cvv" autocomplete="off" maxlength="4" placeholder="3 digits"></div>
+        <div class="span-2"><button class="btn btn-accent btn-lg btn-block" type="submit">Pay {{ totals.pay|rupees if totals.pay else "now" }}</button></div>
+      </div>
+      {% endif %}
+    </section>
+  </form>
+
+  <aside class="card summary">
+    <h3 class="card-title">Order summary</h3>
+    {% for line in lines %}
+    <div class="mini-line">
+      <img src="{{ image_url(line.image) }}" alt="">
+      <span>{{ line.title }} <span class="muted">&times; {{ line.quantity }}</span></span>
+      <strong>{{ (line.sale_price * line.quantity)|rupees }}</strong>
+    </div>
+    {% endfor %}
+    <div style="border-top: 1px solid var(--line); margin-top: 8px; padding-top: 4px">{% include "store/_summary.html" %}</div>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

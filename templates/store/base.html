@@ -1,0 +1,79 @@
+{# The shop front used by both the real shop and the honeypot, so they look the same. #}
+{% extends "base.html" %}
+{% block body %}
+<header class="topbar">
+  <div class="container topbar-row">
+    <a class="logo" href="{{ shop.home }}"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span>Cyber<b>Kart</b></span></a>
+    <form class="searchbar" method="get" action="{{ shop.home }}" role="search">
+      <input type="search" name="q" value="{{ search|default('') }}" placeholder="Search for products, brands and more" aria-label="Search products">
+      <button type="submit" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+    </form>
+    <nav class="top-actions" aria-label="Your account">
+      {% if shop.signed_in %}
+      <details class="menu">
+        <summary class="top-link" aria-label="Account menu">
+          <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+          <span class="label-text">Welcome, {{ shop.name }}!</span>
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg>
+        </summary>
+        <div class="menu-list">
+          <a href="/account"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>My account</a>
+          <a href="/account#orders"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>My orders</a>
+          <a href="/cart"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>My cart</a>
+          {% if shop.kind == "decoy" %}<a href="/dashboard"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Seller dashboard</a>{% endif %}
+          <a href="/logout"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Logout</a>
+        </div>
+      </details>
+      {% else %}
+      <a class="btn btn-light btn-sm" href="/login">Login</a>
+      {% endif %}
+      {% set in_cart = shop.count() %}
+      <a class="top-link cart-link" href="/cart">
+        <svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg><span class="label-text">Cart</span>
+        <span class="count" data-cart-count {% if not in_cart %}hidden{% endif %}>{{ in_cart }}</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<nav class="catbar" aria-label="Categories">
+  <div class="container">
+    {% set current = request.args.get("category", "") %}
+    <a href="{{ shop.home }}" {% if request.path == shop.home and not current %}class="on"{% endif %}>All products</a>
+    {% for c in categories %}
+    <a href="{{ url_with(shop.home, {}, category=c) }}" {% if current == c %}class="on"{% endif %}>{{ c }}</a>
+    {% endfor %}
+  </div>
+</nav>
+
+<main class="container page">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <div class="logo"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span>Cyber<b>Kart</b></span></div>
+      <p>Phones, fashion, home essentials and more, delivered to your door.</p>
+    </div>
+    <div>
+      <h4>Shop</h4>
+      <ul>{% for c in categories[:5] %}<li><a href="{{ url_with(shop.home, {}, category=c) }}">{{ c }}</a></li>{% endfor %}</ul>
+    </div>
+    <div>
+      <h4>Your account</h4>
+      <ul>
+        <li><a href="/account">My account</a></li>
+        <li><a href="/account#orders">Track an order</a></li>
+        <li><a href="/cart">Cart</a></li>
+        <li><a href="{{ '/dashboard' if shop.kind == 'decoy' else '/admin/login' }}">Seller login</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Why CyberKart</h4>
+      <ul><li>Free delivery</li><li>Cash or UPI on delivery</li><li>Genuine products</li><li>Order tracking</li></ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">&copy; CyberKart. All rights reserved.</div>
+</footer>
+{% endblock %}

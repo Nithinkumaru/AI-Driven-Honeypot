@@ -1,0 +1,185 @@
+{% extends "store/base.html" %}
+{% block title %}CyberKart - Online shopping{% endblock %}
+{% block content %}
+
+{% if leak %}
+<section class="leak">
+  <h3>{{ leak.rows_returned }} rows from {{ leak.database }}.{{ leak.table }}</h3>
+  <div class="table-wrap">
+    <table class="table compact mono">
+      {% if leak.data %}
+      <thead><tr>{% for column in leak.data[0] %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in leak.data %}<tr>{% for value in row.values() %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      {% endif %}
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if result.front_page and not leak %}
+<section class="hero" data-carousel aria-label="Offers">
+  <div class="slide slide-1 on">
+    <div>
+      <span class="eyebrow">Deals of the day</span>
+      <h2>Smart devices, smaller prices</h2>
+      <p>{% if deals %}Save up to {{ deals[0].discount }}% today.{% endif %} Phones, laptops and audio, delivered free.</p>
+      <a class="btn btn-accent btn-lg" href="{{ url_with(shop.home, {}, category='Electronics') }}">Shop electronics</a>
+    </div>
+    <div class="slide-art" aria-hidden="true">
+      <img src="{{ image_url('static:headphones-2.svg') }}" alt="">
+      <img src="{{ image_url('static:smartphone.svg') }}" alt="">
+      <img src="{{ image_url('static:smartwatch.svg') }}" alt="">
+    </div>
+  </div>
+  <div class="slide slide-2">
+    <div>
+      <span class="eyebrow">New season</span>
+      <h2>Fashion for every occasion</h2>
+      <p>Kurtas, sarees, shirts and hoodies in fresh colours.</p>
+      <a class="btn btn-light btn-lg" href="{{ url_with(shop.home, {}, category='Fashion') }}">Shop fashion</a>
+    </div>
+    <div class="slide-art" aria-hidden="true">
+      <img src="{{ image_url('static:hoodie-2.svg') }}" alt="">
+      <img src="{{ image_url('static:saree.svg') }}" alt="">
+      <img src="{{ image_url('static:kurta-2.svg') }}" alt="">
+    </div>
+  </div>
+  <div class="slide slide-3">
+    <div>
+      <span class="eyebrow">Home upgrade</span>
+      <h2>Make your kitchen faster</h2>
+      <p>Air fryers, mixer grinders and cookers that save time every day.</p>
+      <a class="btn btn-light btn-lg" href="{{ url_with(shop.home, {}, category='Home & Kitchen') }}">Shop home &amp; kitchen</a>
+    </div>
+    <div class="slide-art" aria-hidden="true">
+      <img src="{{ image_url('static:mixergrinder.svg') }}" alt="">
+      <img src="{{ image_url('static:airfryer.svg') }}" alt="">
+      <img src="{{ image_url('static:pressurecooker.svg') }}" alt="">
+    </div>
+  </div>
+  <div class="dots">
+    <button type="button" class="on" aria-label="Offer 1"></button>
+    <button type="button" aria-label="Offer 2"></button>
+    <button type="button" aria-label="Offer 3"></button>
+  </div>
+</section>
+
+<section class="perks">
+  <div class="perk"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><div><strong>Free delivery</strong><span>On every order</span></div></div>
+  <div class="perk"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg><div><strong>Pay on delivery</strong><span>Cash or UPI</span></div></div>
+  <div class="perk"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><div><strong>Genuine products</strong><span>Brand warranty</span></div></div>
+  <div class="perk"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg><div><strong>Order tracking</strong><span>From packing to door</span></div></div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Shop by category</h2></div>
+  <div class="cat-tiles">
+    {% for c in categories %}
+    <a class="cat-tile" href="{{ url_with(shop.home, {}, category=c) }}">
+      <img src="{{ image_url('static:' ~ category_pictures[c] ~ '.svg') }}" alt="">{{ c }}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if deals %}
+<section class="section">
+  <div class="section-head">
+    <h2>Biggest discounts today</h2>
+    <a href="{{ url_with(shop.home, {}, sort='discount') }}">View all</a>
+  </div>
+  <div class="rail">{% for p in deals %}{% include "store/_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endif %}
+
+<section class="{{ 'section' if result.front_page and not leak }}">
+  <div class="listing">
+    <aside class="filters" id="filters" aria-label="Filters">
+      <div class="filters-head">
+        <h3>Filters</h3>
+        <div class="row">
+          {% if result.chosen %}<a class="small" href="{{ shop.home }}">Clear all</a>{% endif %}
+          <button class="filters-close" type="button" data-toggle="#filters" aria-label="Close filters">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <h4>Category</h4>
+        <a class="{{ 'on' if not result.chosen.category }}" href="{{ url_with(shop.home, result.chosen, category='') }}">All categories</a>
+        {% for c in categories %}{% if result.counts[c] or result.chosen.category == c %}
+        <a class="{{ 'on' if result.chosen.category == c }}" href="{{ url_with(shop.home, result.chosen, category=c) }}">{{ c }} <span>{{ result.counts[c] }}</span></a>
+        {% endif %}{% endfor %}
+      </div>
+      <div class="filter-group">
+        <h4>Price</h4>
+        {% for key, band in price_bands.items() %}
+        <a class="{{ 'on' if result.chosen.price == key }}" href="{{ url_with(shop.home, result.chosen, price='' if result.chosen.price == key else key) }}">{{ band[0] }}</a>
+        {% endfor %}
+      </div>
+      <div class="filter-group">
+        <h4>Customer rating</h4>
+        <a class="{{ 'on' if result.chosen.rating }}" href="{{ url_with(shop.home, result.chosen, rating='' if result.chosen.rating else '4') }}">4 stars and above</a>
+      </div>
+      <div class="filter-group">
+        <h4>Discount</h4>
+        {% for d in ["10", "25", "40"] %}
+        <a class="{{ 'on' if result.chosen.off == d }}" href="{{ url_with(shop.home, result.chosen, off='' if result.chosen.off == d else d) }}">{{ d }}% off or more</a>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <div>
+      <div class="results-head">
+        <div>
+          <h2>{% if search and not leak %}Results for &ldquo;{{ search }}&rdquo;{% elif result.chosen.category %}{{ result.chosen.category }}{% else %}All products{% endif %}</h2>
+          <span class="muted small">{{ result.total }} product{{ "" if result.total == 1 else "s" }}</span>
+        </div>
+        <div class="row">
+          <button class="btn btn-outline btn-sm filter-toggle" type="button" data-toggle="#filters" aria-expanded="false">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-filter"/></svg>Filters</button>
+          <form class="sort-form" method="get" action="{{ shop.home }}">
+            {% for name, value in result.chosen.items() if name != "sort" %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            <label for="sort">Sort by</label>
+            <select id="sort" name="sort" data-submit-on-change>
+              {% for key, choice in sorts.items() %}<option value="{{ key }}" {% if key == result.sort %}selected{% endif %}>{{ choice[0] }}</option>{% endfor %}
+            </select>
+            <noscript><button class="btn btn-outline btn-sm">Go</button></noscript>
+          </form>
+        </div>
+      </div>
+
+      {% if result.chosen %}
+      <div class="chips">
+        {% for name, value in result.chosen.items() if name != "sort" %}
+        <a class="chip" href="{{ url_with(shop.home, result.chosen, **{name: ''}) }}" aria-label="Remove filter">
+          {% if name == "q" %}&ldquo;{{ value }}&rdquo;{% elif name == "price" %}{{ price_bands[value][0] }}{% elif name == "rating" %}4 stars and above{% elif name == "off" %}{{ value }}% off or more{% else %}{{ value }}{% endif %}
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"/></svg>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if result.products %}
+      <div class="pgrid">{% for p in result.products %}{% include "store/_card.html" %}{% endfor %}</div>
+      {% else %}
+      <div class="card empty">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <h3>No products found</h3>
+        <p>Try a different word or remove a filter.</p>
+        <a class="btn btn-primary" href="{{ shop.home }}">See all products</a>
+      </div>
+      {% endif %}
+
+      {% if result.pages > 1 %}
+      <nav class="pagination" aria-label="Pages">
+        {% for n in range(1, result.pages + 1) %}
+          {% if n == result.page %}<span class="on" aria-current="page">{{ n }}</span>
+          {% else %}<a href="{{ url_with(shop.home, result.chosen, page=n) }}">{{ n }}</a>{% endif %}
+        {% endfor %}
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

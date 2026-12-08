@@ -1,0 +1,77 @@
+{% extends "store/base.html" %}
+{% block title %}{{ product.name }} - CyberKart{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ shop.home }}">Home</a><svg class="icon icon-sm" aria-hidden="true"><use href="#i-right"/></svg>
+  <a href="{{ url_with(shop.home, {}, category=product.category) }}">{{ product.category }}</a><svg class="icon icon-sm" aria-hidden="true"><use href="#i-right"/></svg>
+  <span>{{ product.title }}</span>
+</nav>
+
+<div class="pdp">
+  <div class="pdp-media"><img src="{{ image_url(product.image) }}" alt="{{ product.name }}"></div>
+
+  <div class="card pdp-info">
+    <span class="brand-name">{{ product.brand or product.category }}</span>
+    <h1>{{ product.title }}</h1>
+    <div class="rating-row">
+      {% if product.rating %}
+      <span class="rating">{{ product.rating }}<svg class="icon icon-fill" aria-label="stars"><use href="#i-star"/></svg></span>
+      {{ "{:,}".format(product.rating_count) }} ratings
+      {% else %}<span class="badge badge-info">New arrival</span>{% endif %}
+    </div>
+    <div class="pdp-price">
+      <span class="price">{{ product.sale_price|rupees }}</span>
+      {% if product.discount %}<span class="mrp">{{ product.price|rupees }}</span><span class="off">{{ product.discount }}% off</span>{% endif %}
+    </div>
+    <div class="muted small">Inclusive of all taxes</div>
+    <div class="row" style="margin-top: 12px">
+      {% if product.stock < 1 %}<span class="badge badge-bad">Out of stock</span>
+      {% elif product.stock <= 5 %}<span class="badge badge-warn">Only a few left</span>
+      {% else %}<span class="badge badge-good">In stock</span>{% endif %}
+      <span class="muted small">Stock: {{ product.stock }}</span>
+    </div>
+
+    <form class="pdp-actions" method="post" action="/cart/add/{{ product.id }}" data-add>
+      <input type="hidden" name="form_token" value="{{ form_token() }}">
+      <input type="hidden" name="next" value="/item/{{ product.id }}">
+      <div class="qty">
+        <button type="button" data-step="-1" aria-label="Less"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-minus"/></svg></button>
+        <input type="number" name="quantity" value="1" min="1" max="{{ [product.stock, max_per_item]|min }}" aria-label="Quantity">
+        <button type="button" data-step="1" aria-label="More"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      </div>
+      <button class="btn btn-outline btn-lg" type="submit" {% if product.stock < 1 %}disabled{% endif %}>
+        <svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>Add to cart</button>
+      <button class="btn btn-accent btn-lg" type="submit" name="buy_now" value="1" {% if product.stock < 1 %}disabled{% endif %}>
+        Buy now</button>
+    </form>
+
+    <div class="pdp-block stack" style="gap: 8px">
+      <div class="row"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><span><strong>Free delivery</strong> by {{ delivery_date() }}</span></div>
+      <div class="row"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Cash or UPI on delivery available</span></div>
+      <div class="row"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>Genuine {{ product.brand or "" }} product</span></div>
+    </div>
+
+    {% if product.highlights %}
+    <div class="pdp-block">
+      <h3>Highlights</h3>
+      <ul class="highlights">
+        {% for point in product.highlights %}<li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>{{ point }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% if product.description %}
+    <div class="pdp-block"><h3>About this item</h3><p style="margin-top: 6px">{{ product.description }}</p></div>
+    {% endif %}
+  </div>
+</div>
+
+{% if related %}
+<section class="section">
+  <div class="section-head">
+    <h2>You may also like</h2>
+    <a href="{{ url_with(shop.home, {}, category=product.category) }}">More in {{ product.category }}</a>
+  </div>
+  <div class="rail">{% for p in related %}{% include "store/_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

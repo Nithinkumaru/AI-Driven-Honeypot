@@ -1,0 +1,6 @@
+{# Price box shared by the cart and checkout pages. Expects "totals". #}
+<div class="summary-row"><span>Price ({{ totals["items"] }} item{{ "" if totals["items"] == 1 else "s" }})</span><span>{{ totals.mrp|rupees }}</span></div>
+{% if totals.saving %}<div class="summary-row"><span>Discount</span><span class="off">- {{ totals.saving|rupees }}</span></div>{% endif %}
+<div class="summary-row"><span>Delivery</span><span class="off">FREE</span></div>
+<div class="summary-total"><span>Total amount</span><span>{{ totals.pay|rupees }}</span></div>
+{% if totals.saving %}<div class="saving">You save {{ totals.saving|rupees }} on this order</div>{% endif %}

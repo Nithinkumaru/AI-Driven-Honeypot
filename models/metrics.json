@@ -1,0 +1,88 @@
+{
+  "threshold": 0.8,
+  "behaviour": {
+    "GAN discriminator": {
+      "accuracy": 0.982,
+      "precision": 0.9991714995857498,
+      "recall": 0.9648,
+      "f1": 0.9816849816849816,
+      "false_positive_rate": 0.0008,
+      "confusion": {
+        "true_positive": 2412,
+        "false_positive": 2,
+        "false_negative": 88,
+        "true_negative": 2498
+      }
+    },
+    "Signature rules": {
+      "accuracy": 0.8604,
+      "precision": 1.0,
+      "recall": 0.7208,
+      "f1": 0.8377498837749883,
+      "false_positive_rate": 0.0,
+      "confusion": {
+        "true_positive": 1802,
+        "false_positive": 0,
+        "false_negative": 698,
+        "true_negative": 2500
+      }
+    },
+    "Both together": {
+      "accuracy": 0.982,
+      "precision": 0.9991714995857498,
+      "recall": 0.9648,
+      "f1": 0.9816849816849816,
+      "false_positive_rate": 0.0008,
+      "confusion": {
+        "true_positive": 2412,
+        "false_positive": 2,
+        "false_negative": 88,
+        "true_negative": 2498
+      }
+    }
+  },
+  "ecommerce": {
+    "ks_distance": {
+      "price": 0.02074999999999999,
+      "stock": 0.015499999999999958,
+      "rating": 0.03637499999999999,
+      "quantity": 0.011624999999999996,
+      "hour": 0.10549999999999993
+    },
+    "median_price": {
+      "Electronics": {
+        "real": 15184.0,
+        "generated": 12832.0
+      },
+      "Fashion": {
+        "real": 1429.0,
+        "generated": 1425.0
+      },
+      "Footwear": {
+        "real": 2283.0,
+        "generated": 2252.5
+      },
+      "Beauty": {
+        "real": 624.0,
+        "generated": 635.0
+      },
+      "Home & Kitchen": {
+        "real": 2538.0,
+        "generated": 2735.0
+      },
+      "Accessories": {
+        "real": 1769.5,
+        "generated": 1733.5
+      },
+      "Books": {
+        "real": 537.0,
+        "generated": 509.5
+      },
+      "Sports": {
+        "real": 1200.0,
+        "generated": 1254.0
+      }
+    }
+  },
+  "trained_at": "2026-12-08 15:31"
+}

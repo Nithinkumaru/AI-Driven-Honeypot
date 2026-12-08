@@ -1,0 +1,37 @@
+{% extends "auth/base.html" %}
+{% block title %}Login - CyberKart{% endblock %}
+{% block art_title %}Everything you need, at your door{% endblock %}
+{% block art_text %}Phones, fashion, home essentials and more, with free delivery on every order.{% endblock %}
+{% block art_points %}
+  <li><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg>Free delivery</li>
+  <li><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>Cash or UPI on delivery</li>
+  <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Your account is protected</li>
+{% endblock %}
+{% block heading %}
+<h1>Welcome back</h1>
+<p class="muted">Log in to continue shopping.</p>
+{% endblock %}
+{% block form %}
+<form method="post" action="/login" novalidate>
+  {% include "_form_fields.html" %}
+  <div class="field">
+    <label for="username">Username</label>
+    <div class="input-icon">
+      <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+      <input id="username" type="text" name="username" value="{{ username }}" autocomplete="username" placeholder="Enter your username">
+    </div>
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <div class="input-icon">
+      <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+      <input id="password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password">
+      <button type="button" class="reveal" aria-label="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+    </div>
+  </div>
+  <button class="btn btn-accent btn-block" type="submit">Login</button>
+</form>
+<div class="divider">New to CyberKart?</div>
+<a class="btn btn-outline btn-block" href="/signup">Create an account</a>
+<p class="small muted" style="text-align: center; margin-top: 18px">Are you a seller? <a href="/admin/login">Admin login</a></p>
+{% endblock %}

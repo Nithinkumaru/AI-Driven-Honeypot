@@ -1,0 +1,27 @@
+{# One product tile. Expects "p". #}
+<article class="pcard">
+  <a class="pcard-media" href="/item/{{ p.id }}"><img src="{{ image_url(p.image) }}" alt="{{ p.name }}" loading="lazy"></a>
+  {% if p.stock < 1 %}<span class="ribbon ribbon-out">Out of stock</span>
+  {% elif p.discount %}<span class="ribbon">{{ p.discount }}% off</span>{% endif %}
+  <div class="pcard-body">
+    <span class="brand-name">{{ p.brand or p.category }}</span>
+    <a class="pcard-title" href="/item/{{ p.id }}">{{ p.title }}</a>
+    <span class="rating-row">
+      {% if p.rating %}
+      <span class="rating">{{ p.rating }}<svg class="icon icon-fill" aria-label="stars"><use href="#i-star"/></svg></span>
+      ({{ "{:,}".format(p.rating_count) }})
+      {% else %}<span class="badge badge-info">New</span>{% endif %}
+    </span>
+    <span class="price-row">
+      <span class="price">{{ p.sale_price|rupees }}</span>
+      {% if p.discount %}<span class="mrp">{{ p.price|rupees }}</span><span class="off">{{ p.discount }}% off</span>{% endif %}
+    </span>
+    <span class="stock-line {{ 'low' if p.stock <= 5 }}">Free delivery &middot; Stock: {{ p.stock }}</span>
+    <form method="post" action="/cart/add/{{ p.id }}" data-add>
+      <input type="hidden" name="form_token" value="{{ form_token() }}">
+      <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+      <button class="btn btn-outline btn-sm btn-block" type="submit" {% if p.stock < 1 %}disabled{% endif %}>
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-cart"/></svg>Add to cart</button>
+    </form>
+  </div>
+</article>

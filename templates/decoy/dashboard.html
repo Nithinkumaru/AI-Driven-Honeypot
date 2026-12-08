@@ -1,0 +1,81 @@
+{# The "admin panel" an attacker finds. Every figure is invented; it must not use anything
+   from the real admin layout that reads the real database. #}
+{% extends "base.html" %}
+{% from "_charts.html" import columns, bars %}
+{% block title %}Dashboard - CyberKart admin{% endblock %}
+{% block body %}
+<div class="admin-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">
+      <a class="logo" href="/dashboard"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span>Cyber<b>Kart</b></span></a>
+      <button class="btn btn-sm menu-button" type="button" data-toggle="#sidebar" aria-label="Menu" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+    <nav class="side-nav" aria-label="Admin pages">
+      <small>Store</small>
+      <a class="on" href="/dashboard"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Overview</a>
+      <a href="/product"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>Products</a>
+      <a href="/fake-data?query=SELECT+*+FROM+orders"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Orders</a>
+      <small>Data</small>
+      <a href="/fake-data?query=SELECT+*+FROM+users"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Customers</a>
+      <a href="/fake-data?query=SELECT+*+FROM+payments"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>Payments</a>
+      <a href="/fake-data?query=SELECT+*+FROM+admin_accounts"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Admin accounts</a>
+    </nav>
+    <div class="side-foot">
+      <div>Signed in as <strong>{{ name }}</strong> (Owner)</div>
+      <a href="/logout"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Logout</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-top">
+      <div><h1>Dashboard</h1><p>How the shop is doing today.</p></div>
+      <div class="row">
+        <a class="btn btn-outline" href="/fake-data?query=SELECT+*+FROM+users"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export customers</a>
+        <a class="btn btn-outline" href="/fake-data?query=SELECT+*+FROM+payments"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export payments</a>
+      </div>
+    </header>
+
+    <div class="kpis">
+      <div class="card kpi"><span class="kpi-icon good"><svg class="icon" aria-hidden="true"><use href="#i-rupee"/></svg></span>
+        <div><p class="label">Total revenue</p><div class="value">{{ revenue|rupees }}</div></div></div>
+      <div class="card kpi"><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span>
+        <div><p class="label">Orders</p><div class="value">{{ orders }}</div></div></div>
+      <div class="card kpi"><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span>
+        <div><p class="label">Total customers</p><div class="value">{{ customers }}</div></div></div>
+      <div class="card kpi"><span class="kpi-icon warn"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></span>
+        <div><p class="label">Pending deliveries</p><div class="value">{{ pending }}</div></div></div>
+    </div>
+
+    <div class="wide-narrow">
+      <section class="card">
+        <h3 class="card-title">Sales in the last 7 days</h3>
+        {% set tips = [] %}
+        {% for d in week %}{% set _ = tips.append(d.date ~ ": " ~ d.total|rupees) %}{% endfor %}
+        {{ columns(week, "total", tips, "Sales per day") }}
+      </section>
+      <section class="card">
+        <h3 class="card-title">Top selling products</h3>
+        {% set rows = [] %}
+        {% for t in top_products %}{% set _ = rows.append((t.name, t.sold)) %}{% endfor %}
+        {% if rows %}{{ bars(rows, "sold") }}{% endif %}
+      </section>
+    </div>
+
+    <h3 style="margin-bottom: 10px">Recent orders</h3>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Order</th><th>Customer</th><th>Product</th><th class="num">Quantity</th><th class="num">Amount</th><th>Status</th><th>Placed</th></tr></thead>
+        <tbody>
+          {% for o in recent_orders %}
+          <tr><td>#{{ 10000 + o.id }}</td><td>{{ o.customer }}</td><td>{{ o.product }}</td><td class="num">{{ o.quantity }}</td>
+            <td class="num">{{ o.amount|rupees }}</td>
+            <td><span class="badge badge-{{ {'Delivered': 'good', 'Shipped': 'info'}.get(o.status, 'warn') }}">{{ o.status }}</span></td>
+            <td class="nowrap">{{ o.ordered_at }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+{% endblock %}

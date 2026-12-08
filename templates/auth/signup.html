@@ -1,0 +1,53 @@
+{% extends "auth/base.html" %}
+{% block title %}Sign up - CyberKart{% endblock %}
+{% block art_title %}Join CyberKart today{% endblock %}
+{% block art_text %}One account for your cart, your orders and faster checkout.{% endblock %}
+{% block art_pictures %}
+<div class="float-art" aria-hidden="true">
+  <img src="{{ image_url('static:kurta.svg') }}" alt="">
+  <img src="{{ image_url('static:smartphone-2.svg') }}" alt="">
+  <img src="{{ image_url('static:perfume-2.svg') }}" alt="">
+</div>
+{% endblock %}
+{% block art_points %}
+  <li><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg>Daily deals</li>
+  <li><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>Track every order</li>
+  <li><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Passwords are stored encrypted</li>
+{% endblock %}
+{% block heading %}
+<h1>Create your account</h1>
+<p class="muted">It takes less than a minute.</p>
+{% endblock %}
+{% block form %}
+<form method="post" action="/signup" novalidate>
+  {% include "_form_fields.html" %}
+  <div class="field">
+    <label for="username">Username</label>
+    <div class="input-icon">
+      <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+      <input id="username" type="text" name="username" value="{{ username }}" autocomplete="username" placeholder="Choose a username">
+    </div>
+    <p class="hint">3 to 30 letters, numbers, dot, dash or underscore.</p>
+  </div>
+  <div class="field">
+    <label for="email">Email</label>
+    <div class="input-icon">
+      <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+      <input id="email" type="email" name="email" value="{{ email }}" autocomplete="email" placeholder="you@example.com">
+    </div>
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <div class="input-icon">
+      <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+      <input id="password" type="password" name="password" autocomplete="new-password" placeholder="Create a password" data-strength="#meter">
+      <button type="button" class="reveal" aria-label="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+    </div>
+    <div class="meter" id="meter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="hint" data-strength-text>Use at least 6 characters.</p>
+  </div>
+  <button class="btn btn-accent btn-block" type="submit">Sign up</button>
+</form>
+<div class="divider">Already registered?</div>
+<a class="btn btn-outline btn-block" href="/login">Login</a>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block title %}Offers - CyberKart admin{% endblock %}
+{% block heading %}Offers{% endblock %}
+{% block subheading %}Set a discount from 0 to 90% for one product or a whole category. 0 ends the offer.{% endblock %}
+{% block content %}
+<section class="card" style="margin-bottom: 18px">
+  <h3 class="card-title">Offer on a whole category</h3>
+  <form class="row" method="post" action="/admin/offers">
+    <input type="hidden" name="form_token" value="{{ form_token() }}">
+    <select name="category" aria-label="Category" style="width: 220px">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+    <input type="number" name="discount" min="0" max="90" placeholder="Discount %" aria-label="Discount percent" style="width: 140px" required>
+    <button class="btn btn-accent" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg>Apply offer</button>
+  </form>
+</section>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Product</th><th class="num">Price</th><th class="num">Offer price</th><th>Discount %</th></tr></thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td><div class="cell-product"><img class="thumb" src="{{ image_url(p.image) }}" alt=""><div><strong>{{ p.name }}</strong><span class="muted small">{{ p.category }}</span></div></div></td>
+        <td class="num">{{ p.price|rupees }}</td>
+        <td class="num">{% if p.discount %}<strong class="off">{{ p.sale_price|rupees }}</strong>{% else %}<span class="muted">-</span>{% endif %}</td>
+        <td>
+          <form class="inline" method="post" action="/admin/offers">
+            <input type="hidden" name="form_token" value="{{ form_token() }}">
+            <input type="hidden" name="product_id" value="{{ p.id }}">
+            <input type="number" name="discount" value="{{ p.discount }}" min="0" max="90" aria-label="Discount for {{ p.name }}">
+            <button class="btn btn-outline btn-sm" type="submit">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

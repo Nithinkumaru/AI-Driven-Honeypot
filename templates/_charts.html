@@ -1,0 +1,28 @@
+{# Two small one-series charts, used by the admin pages and the decoy dashboard. #}
+
+{% macro columns(points, value_key, tip, label) %}
+{% set peak = points|map(attribute=value_key)|max %}
+<div class="colchart" role="img" aria-label="{{ label }}">
+  {% for point in points %}
+  <div class="col" data-tip="{{ tip[loop.index0] }}">
+    {% if peak and point[value_key] == peak %}<span class="col-value">{{ tip[loop.index0].split(": ")[-1] }}</span>{% endif %}
+    <div class="col-bar" style="height: {{ (100 * point[value_key] / peak)|round(1) if peak else 0 }}%"></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="col-labels" aria-hidden="true">{% for point in points %}<span>{{ point.label }}</span>{% endfor %}</div>
+{% endmacro %}
+
+{% macro bars(rows, unit) %}
+{# rows: list of (name, number), biggest first #}
+{% set biggest = rows[0][1] %}
+<div class="barlist">
+  {% for name, number in rows %}
+  <div class="bar-row" title="{{ name }}: {{ number }} {{ unit }}">
+    <span>{{ name }}</span>
+    <span class="track"><span class="bar" style="width: {{ (100 * number / biggest)|round(1) }}%"></span></span>
+    <span>{{ number }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}

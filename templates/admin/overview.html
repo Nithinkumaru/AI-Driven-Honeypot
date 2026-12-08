@@ -1,0 +1,78 @@
+{% extends "admin/base.html" %}
+{% from "_charts.html" import columns, bars %}
+{% block title %}Overview - CyberKart admin{% endblock %}
+{% block heading %}Overview{% endblock %}
+{% block subheading %}How the shop is doing today.{% endblock %}
+{% block actions %}
+<a class="btn btn-primary" href="/admin/products?add=1"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add product</a>
+{% endblock %}
+{% block content %}
+<div class="kpis">
+  <div class="card kpi"><span class="kpi-icon good"><svg class="icon" aria-hidden="true"><use href="#i-rupee"/></svg></span>
+    <div><p class="label">Total revenue</p><div class="value">{{ stats.revenue|rupees }}</div></div></div>
+  <div class="card kpi"><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span>
+    <div><p class="label">Orders</p><div class="value">{{ stats.orders }}</div></div></div>
+  <div class="card kpi"><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span>
+    <div><p class="label">Total customers</p><div class="value">{{ stats.customers }}</div></div></div>
+  <div class="card kpi"><span class="kpi-icon warn"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></span>
+    <div><p class="label">Pending deliveries</p><div class="value">{{ stats.pending }}</div></div></div>
+</div>
+
+<div class="wide-narrow">
+  <section class="card">
+    <div class="card-title"><h3>Sales in the last 7 days</h3></div>
+    {% if stats.sales_by_day %}
+      {% set tips = [] %}
+      {% for d in week %}{% set _ = tips.append(d.date ~ ": " ~ d.total|rupees) %}{% endfor %}
+      {{ columns(week, "total", tips, "Sales per day") }}
+    {% else %}
+      <div class="empty"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><p>No sales yet. Orders from the shop will show here.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-title"><h3>Security</h3><a href="/dashboard">Open dashboard</a></div>
+    <div class="summary-row"><span>Attack events</span><strong>{{ security.attacks }}</strong></div>
+    <div class="summary-row"><span>Sent to the honeypot</span><strong>{{ security.redirected }}</strong></div>
+    <div class="summary-row"><span>Attacker sources</span><strong>{{ security.sources }}</strong></div>
+    <div class="summary-row"><span>Most common attack</span><strong>{{ security.by_type[0][0] if security.by_type else "None yet" }}</strong></div>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-title"><h3>Recent orders</h3><a href="/admin/orders">All orders</a></div>
+    {% if stats.recent_orders %}
+    <table class="table compact">
+      <thead><tr><th>Order</th><th>Customer</th><th class="num">Total</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for o in stats.recent_orders %}
+        <tr><td>#{{ o.id }}</td><td>{{ o.username }}</td><td class="num">{{ o.total|rupees }}</td>
+          <td><span class="badge badge-{{ {'Delivered': 'good', 'Shipped': 'info'}.get(o.status, 'warn') }}">{{ o.status }}</span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">No orders yet.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-title"><h3>Top selling products</h3></div>
+    {% if stats.top_products %}
+      {% set rows = [] %}
+      {% for t in stats.top_products %}{% set _ = rows.append((t.name, t.sold)) %}{% endfor %}
+      {{ bars(rows, "sold") }}
+    {% else %}<p class="muted">No top selling products available.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-title"><h3>Running low</h3><a href="/admin/products">All products</a></div>
+    {% for p in stats.low_stock %}
+    <div class="mini-line">
+      <img src="{{ image_url(p.image) }}" alt="">
+      <a href="/admin/products?edit={{ p.id }}">{{ p.name }}</a>
+      <span class="badge badge-{{ 'bad' if p.stock < 1 else 'warn' }}">{{ "Out of stock" if p.stock < 1 else p.stock ~ " left" }}</span>
+    </div>
+    {% else %}<p class="muted">Everything is well stocked.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}
